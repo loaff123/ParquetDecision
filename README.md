@@ -1,5 +1,9 @@
 # ParquetDecision 0.1.0a1
 
+**Interactive demo** · [Trace three rows to their original units](https://loaff123.github.io/ParquetDecision/)
+
+**交互演示** · [追溯三行数据各自的原始单位](https://loaff123.github.io/ParquetDecision/#zh)
+
 Publication context: this repository contains the public alpha source and the
 preserved local review evidence. The original local-candidate narrative below is
 historical. See the repository's PUBLICATION.md for the current CI scope and how to check the exact
