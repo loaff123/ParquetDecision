@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParquetDecision · Which unit belongs to 125?</title>
+<meta name="description" content="Two Parquet files disagree about who wrote them and how distance is measured. Review both conflicts to trace each row back to its source.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%229%22%20fill%3D%22%231f2e49%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%239bdcc8%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7%207h12v8H7zm10%2014h12v8H17zM13%2015v10h4m7-14h5m-2-2%202%202-2%202%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{--night:#1f2e49;--accent:#4253a0;--pale:#e7eeff;--shine:#9bdcc8}
+
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f6f6f1;--paper:#fffffd;--line:#d7ddda;--ink:#172f39;--muted:#506470;--warn:#a63e22;--amber:#ffdf8b;--hot:#ffd6b8;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1040px,92%);margin:auto}
+header,nav,.brand,footer,.line,.row,.top,.options,.controls,.stats,.tag{display:flex;align-items:center}
+header,footer,.line,.row,.top,.stats{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:730;letter-spacing:-.7px;font-size:21px;gap:10px}
+.brand svg{width:35px;height:35px;flex:none}
+a{color:var(--accent);font-weight:610;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--ink)}
+button,a{touch-action:manipulation}
+button{border:1px solid #becac7;border-radius:7px;background:var(--paper);color:inherit;cursor:pointer;font:inherit;font-weight:620;padding:8px 13px;font-size:14px}
+button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc6500;outline-offset:3px}
+nav{gap:19px;font-size:14px}nav a{text-decoration:none}
+.top{margin-top:28px;gap:6px}
+#mark,.label,.eyebrow{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+#reset{font-size:14px;background:none;border:none;display:flex;align-items:center;gap:8px;color:var(--accent);padding:5px 7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.45vw,55px);line-height:1.13;letter-spacing:-.05em;margin:6px 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.35;letter-spacing:-.03em}h3{font-size:16px}
+:lang(zh-CN) h1{letter-spacing:-.028em;line-height:1.3}
+#desc{font-size:17px;color:var(--muted);max-width:780px;margin-bottom:22px;text-wrap:pretty}
+code,.mono,.number{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row,.line,.controls,.options{gap:9px;flex-wrap:wrap}
+.controls{margin-bottom:18px;gap:12px 28px}
+.label,.eyebrow{color:var(--muted);margin-bottom:6px}
+.tag{gap:5px;font-size:13px;font-weight:600;background:var(--pale);color:var(--accent);display:inline-flex;border-radius:5px;padding:4px 9px;line-height:1.45}
+.warm{color:var(--warn);background:#ffebdb}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{padding:23px;border-radius:13px;border:1px solid var(--line);background:var(--paper);min-width:0}
+.dark{color:#f6faf8;background-color:var(--night);background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:17px 17px;border-color:var(--night)}
+.dark .eyebrow,.dark .label{color:#c1d9d9}
+.stats{gap:18px;align-items:flex-start}
+.stats>div{min-width:0}
+.stats span,.muted{color:var(--muted);font-size:14px}
+.stats strong{font:650 clamp(27px,3vw,35px)/1.2 var(--mono);display:block;letter-spacing:-.055em;margin-top:4px}
+.dark .stats span,.dark .muted{color:#c9dce0}
+.dark strong{color:var(--shine)}
+.note{padding:16px 19px;border-left:4px solid var(--accent);background:var(--pale);margin-top:16px;border-radius:0 8px 8px 0}
+.note>div,.body{font-size:15px;margin-top:5px}
+.note.warn{background:#ffebdb;border-color:var(--warn)}
+.note.warn strong{color:var(--warn)}
+.line{padding:9px 0;font-size:15px}
+.line+.line{border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 8px}
+th{font-weight:600;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child>*{border-bottom:none}
+summary{font-size:14px;cursor:pointer;font-weight:620}
+footer{gap:12px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 36px;margin-top:24px;color:var(--muted);font-size:14px}
+footer p{max-width:640px}
+footer nav{flex-wrap:wrap;gap:5px 16px}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:13px}.card{padding:19px}.controls{gap:12px}.stats{gap:9px}}
+@media(max-width:550px){
+ header{padding:13px 0}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}
+ nav{gap:11px;font-size:13px}nav button{font-size:13px;padding:6px 9px}
+ .top{margin-top:16px}h1{font-size:30px}h2{font-size:19px}
+ #desc{font-size:15px;margin-bottom:16px}#mark,.label,.eyebrow{font-size:11px;letter-spacing:.06em}
+ .group,.options{width:100%}.options{gap:5px}.options button{padding:8px 5px;font-size:13px;flex:1}
+ .card{padding:14px}.line,.body,.note>div{font-size:14px}.note{padding:13px 14px;font-size:15px}
+ .stats strong{font-size:25px}.stats span,.muted{font-size:13px}
+ th,td{font-size:13px;padding:8px 4px}.tag{font-size:12px;padding:3px 6px}
+}
+@media(max-width:360px){.brand{font-size:16px}nav{gap:8px}.brand svg{width:24px;height:24px}nav button{padding:6px}h1{font-size:27px}.card{padding:11px}}
+
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eyebrow{margin:0;letter-spacing:.04em}
+.card h2{font-family:var(--mono);font-size:23px;margin-top:10px}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:14px 0;align-items:center}
+.compare>div{background:#f1f4f4;border-radius:8px;display:grid;gap:4px;padding:13px}
+.compare code{color:var(--muted);font-size:14px}
+.compare strong{font:650 24px var(--mono)}
+.compare em{font:22px var(--mono);color:var(--warn)}
+.options{gap:6px}.options button{flex:1;padding:9px 5px}
+button[data-value="abort"][aria-pressed=true]{background:var(--warn);border-color:var(--warn)}
+.status{margin-top:16px}.summary{display:flex;gap:24px;align-items:center}.summary strong{flex:none;font:600 25px var(--mono)}
+.summary p{font-size:15px;color:#f0f2fb}
+.output{margin-top:19px;padding-top:17px;border-top:1px solid #ffffff42;display:grid;grid-template-columns:1fr 1.3fr;gap:20px}
+.rows{margin-top:12px;display:grid;gap:8px}
+.rows button{color:white;background:#ffffff06;border-color:#a0b5c5;display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px}
+.rows button[aria-pressed=true]{background:var(--shine);border-color:var(--shine);color:#17354d}
+.rows b{font:650 18px var(--mono)}
+.record .line{padding:7px 0;font-size:14px;gap:5px}
+.record .line+.line{border-color:#ffffff20}.record .line b,.origin{color:var(--shine)}
+@media(max-width:920px){.compare>div{padding:10px}.compare code{font-size:12px}.options button{font-size:13px;line-height:1.25}}
+@media(max-width:750px){.grid,.output{grid-template-columns:1fr}.summary{display:block}.summary p{margin-top:8px}.compare{margin:8px 0}.compare strong{font-size:19px}.card h2{font-size:20px;margin-top:6px}.summary strong{font-size:21px}.compare>div{padding:8px}.compare code{font-size:11px}.record .line{font-size:13px}}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#1f2e49"/><g fill="none" stroke="#9bdcc8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 7h12v8H7zm10 14h12v8H17zM13 15v10h4m7-14h5m-2-2 2 2-2 2"/></g></svg>ParquetDecision</div>
+<nav><a href="https://github.com/loaff123/ParquetDecision">GitHub ↗</a><button id="lang">简体中文</button></nav></header>
+<main><div class="top"><span id="mark">Parquet / row provenance</span><button id="reset">Reset</button></div>
+<h1 id="heading">Which unit belongs to 125?</h1>
+<p id="desc">Two Parquet files disagree about who wrote them and how distance is measured. Review both conflicts to trace each row back to its source.</p>
+<noscript>Enable JavaScript for this interactive example. 请启用 JavaScript 查看交互示例。</noscript>
+<div id="demo"></div>
+</main>
+<footer><p id="legal">This preview follows the original three synthetic rows. It illustrates metadata choices without opening Parquet files or verifying a dataset.</p><nav><a id="source" href="https://github.com/loaff123/ParquetDecision/blob/main/src/parquet_decision/examples.py">View example ↗</a><a id="read" href="https://github.com/loaff123/ParquetDecision#readme">Read the method ↗</a></nav></footer>
+<script>
+function shell(app,options){
+ 'use strict';
+ const el=s=>document.getElementById(s);
+ let zh=location.hash==='#zh',state={...options.start};
+ const t=(a,b)=>zh?b:a;
+ const text=(id,v)=>el(id).textContent=v;
+ const num=n=>String(Number(n.toFixed(3)));
+ const tag=(body,cl='')=>`<span class="tag ${cl}">${body}</span>`;
+ const group=(key,items,label)=>`<div class="group" role="group" aria-label="${label}"><div class="label">${label}</div><div class="options">${items.map(([v,name])=>`<button id="${key}-${v}" data-key="${key}" data-value="${v}" aria-pressed="${state[key]===v}">${name}</button>`).join('')}</div></div>`;
+ const stat=(label,value,id='')=>`<div><span>${label}</span><strong id="${id||'field'+label.replace(/\s/g,'-')}">${value}</strong></div>`;
+ const line=(a,b)=>`<div class="line"><span>${a}</span><span>${b}</span></div>`;
+ const note=(a,b,cl='')=>`<div class="note ${cl}"><strong>${a}</strong><div>${b}</div></div>`;
+ function render(){
+  const focus=document.activeElement?.id;
+  document.documentElement.lang=zh?'zh-CN':'en';
+  text('lang',t('简体中文','English'));el('lang').lang=t('zh-CN','en');
+  text('reset',t('Reset','重置'));
+  text('heading',t(...options.heading));text('desc',t(...options.desc));
+  text('source',t('View example ↗','查看样例 ↗'));text('read',t('Read the method ↗','方法说明 ↗'));
+  text('legal',t(...options.legal));text('mark',t(...options.mark));
+  document.title=options.name+' · '+t(...options.heading);
+  const out=app(state,{t,num,tag,group,stat,line,note},options.data);
+  el('demo').innerHTML=out;
+  if(focus)el(focus)?.focus({preventScroll:true});
+ }
+ el('demo').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-key]');
+  if(!b)return;
+  state[b.dataset.key]=b.dataset.value;
+  render();
+  if(document.activeElement===document.body)el(b.id)?.focus({preventScroll:true});
+ });
+ el('reset').onclick=()=>{state={...options.start};render()};
+ el('lang').onclick=()=>{location.hash=t('zh','en')};
+ window.addEventListener('hashchange',()=>{zh=location.hash==='#zh';render()});
+ render();
+}
+function parquet(s,{t,group,note,tag,line}){
+ const rows=[
+  [0,0,'legacy','-1','1700000000000000001',null,'m','int32'],
+  [0,1,'legacy','42','1700000000000000999','3','m','int32'],
+  [1,0,'new','18446744073709551615','1700000000000001001','125','cm','int64']
+ ];
+ const pack=[s.producer,s.unit],pending=pack.filter(x=>x==='pending').length;
+ const stop=pack.includes('abort'),allowed=!stop&&pending===0;
+ const button=(key,val,label)=>`<button id="${key}-${val}" data-key="${key}" data-value="${val}" aria-pressed="${s[key]===val}">${label}</button>`;
+ const conflict=(id,title,where,left,right)=>`<section class="card"><div class="row"><div class="eyebrow">${where}</div>${tag(t('Conflict','冲突'),'warm')}</div>
+ <h2>${title}</h2>
+ <div class="compare"><div><code>legacy.parquet</code><strong>${left}</strong></div><em>≠</em><div><code>new.parquet</code><strong>${right}</strong></div></div>
+ ${group(id,[['pending',t('Review','待审')],['archive',t('Archive only','仅归档')],['abort',t('Abort','中止')]],t('Decision','处理方式'))}</section>`;
+ const status=stop?t('Aborted','已中止'):pending?t(`${pending} pending`,'待审 '+pending+' 项'):t('3 rows','3 行');
+ const intro=stop?t('An abort blocks the whole plan. No output rows are shown.','任意一项中止都会阻止整个计划。没有输出行可供查看。'):pending?t('Choose an action for each key. Archive only preserves the original metadata with its source and omits the conflicting key from shared metadata.','为每个键分别选择操作。仅归档会保留各来源的原始元数据，并在共享元数据中省略冲突键。'):t('Both keys stay in the source records. Neither producer nor unit appears in shared metadata. Select a row to inspect its original meaning.','两个键均保留在来源记录中，共享元数据中不含生产者或单位。选择一行查看它原本的含义。');
+ const [id,idx,name,device,tick,value,unit,type]=rows[Number(s.row)];
+ const bed=allowed?`<div class="output">
+ <div><h3>${t('Result preview','结果预览')}</h3><div class="options rows">${rows.map((r,i)=>button('row',String(i),`<span>${t('Source','来源')} ${r[0]} · ${t('row','行')} ${r[1]}</span><b>${r[5]===null?'null':r[5]}</b>`)).join('')}</div></div>
+ <div class="record"><div class="line"><h3>${t('Original record','原始记录')}</h3><span class="origin" id="origin">${name}.parquet</span></div>
+ ${line('device',`<code id="device">${device}</code>`)}${line('tick (ns · UTC)',`<code>${tick}</code>`)}
+ ${line('payload.distance',`<code>${type}</code>`)}
+ ${line(t('Source unit','原始单位'),`<code id="unit">${unit}</code>`)}
+ ${line(t('Distance','距离'),`<b id="distance">${value===null?t('Null payload','载荷为空'):value+' '+unit}</b>`)}</div>
+ </div>`:'';
+ return `<div class="grid">
+ ${conflict('producer','producer',t('01 / Schema','01 · 模式'),'legacy','new')}${conflict('unit','unit','02 / payload.distance','m','cm')}
+ </div><section class="card dark status" aria-live="polite"><div class="summary"><strong id="status">${status}</strong><p>${intro}</p></div>${bed}</section>
+ ${note(t('Preserving a unit does not convert a distance','保存单位不会换算距离'),t('One record stores 3 metres. Another stores 125 centimetres. Archiving leaves the raw values 3 and 125 unchanged. Convert units separately before comparing them.','一行存了 3 米，另一行存了 125 厘米。归档后原值仍为 3 和 125，比较前还需要另行统一单位。'),'warn')}`;
+}
+shell(parquet,{
+  "name": "ParquetDecision",
+  "mark": [
+    "Parquet / row provenance",
+    "Parquet · 行溯源"
+  ],
+  "heading": [
+    "Which unit belongs to 125?",
+    "125 的单位是什么？"
+  ],
+  "desc": [
+    "Two Parquet files disagree about who wrote them and how distance is measured. Review both conflicts to trace each row back to its source.",
+    "两个 Parquet 文件记录了不同的生产者和距离单位。处理这两项冲突，再逐行追溯来源。"
+  ],
+  "colors": [
+    "#1f2e49",
+    "#4253a0",
+    "#e7eeff",
+    "#9bdcc8"
+  ],
+  "source": "src/parquet_decision/examples.py",
+  "icon": "<path d=\"M7 7h12v8H7zm10 14h12v8H17zM13 15v10h4m7-14h5m-2-2 2 2-2 2\"/>",
+  "legal": [
+    "This preview follows the original three synthetic rows. It illustrates metadata choices without opening Parquet files or verifying a dataset.",
+    "此演示使用示例中的三行模拟记录，展示元数据决策，不读取 Parquet 文件，也不执行数据集验证。"
+  ],
+  "start": {
+    "producer": "pending",
+    "unit": "pending",
+    "row": "2"
+  }
+});
+</script>
+</body></html>
